@@ -78,6 +78,8 @@ h2{font-size:17px;font-weight:700;margin:18px 0 8px}
 .ev .x{font-size:15px;white-space:pre-line}.ev .x small{display:block;color:var(--dim);font-size:13px}
 .ev time{font-size:13px;color:var(--dim);white-space:nowrap}
 .dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-decoration:none;color:inherit}
+.dl .dn{font-weight:600;overflow-wrap:anywhere}
+.item .t span:first-child{overflow-wrap:anywhere}
 .w{font-size:13px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap;background:#2a2a30;color:#ccc}
 .w.l2,.w.l3{background:var(--red);color:#fff}.w.l1{background:var(--amber);color:#000}
 .add{display:flex;gap:8px;margin-top:12px}
@@ -249,7 +251,7 @@ function draw() {
   const ev = (list, hot) => (list || []).length ? list.map(e => '<div class="ev' + (hot ? ' hot' : '') + '"><span class="d"></span><span class="x">' + esc(e.t) + '<small>' + esc(e.b) + '</small></span><time>' + hm(e.at) + '</time></div>').join('') : '<div class="empty">Пока ничего.</div>';
   $('hot').innerHTML = ev(st.hot, true);
   $('logs').innerHTML = ev(st.log, false);
-  $('dls').innerHTML = (st.dl || []).length ? st.dl.map(d => '<a class="item dl" href="' + esc(d.u) + '"><div><div class="t"><span>' + esc(d.n) + '</span></div><div class="m">' + esc(d.c) + '</div></div><span class="w l' + (+d.lv || 0) + '">' + esc(d.w) + '</span></a>').join('') : '<div class="empty">Сроков нет — или WebSec ещё не заходил в edu.gubkin.ru.</div>';
+  $('dls').innerHTML = (st.dl || []).length ? st.dl.map(d => '<a class="item dl" href="' + esc(d.u) + '"><div><div class="dn">' + esc(d.n) + '</div><div class="m">' + esc(d.c) + '</div></div><span class="w l' + (+d.lv || 0) + '">' + esc(d.w) + '</span></a>').join('') : '<div class="empty">Сроков нет — или WebSec ещё не заходил в edu.gubkin.ru.</div>';
   const rep = (st.rep || []).filter(r => r.at > lastRep);
   if (rep.length) { const r = rep[rep.length - 1]; if (lastRep) toast(r.t); lastRep = r.at; }
 }
