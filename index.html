@@ -192,7 +192,7 @@ async function open(s) {
 
 async function send(cmd, quiet) {
   try {
-    const r = await fetch(NTFY + cfg.topic, { method: 'POST', body: await seal(cmd) });
+    const r = await fetch(NTFY + cfg.topic + '-c', { method: 'POST', body: await seal(cmd) });   // свой канал команд: в ntfy не видно
     if (!r.ok) throw new Error(r.status);
     if (!quiet) toast('Сторожу: «' + cmd + '»');
   } catch (e) { toast('Не отправилось — нет сети?'); }
