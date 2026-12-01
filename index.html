@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пульт">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Пульт</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#111114;--line:#232328;--ink:#f5f5f7;--dim:#8e8e96;--red:#ff3b30;--green:#30d158;--amber:#ffd60a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);margin:0}
+body{color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Inter",sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(90px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.05}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);white-space:nowrap}
+.lamp{width:12px;height:12px;border-radius:50%;background:#55555c}
+.lamp.ok{background:var(--green);box-shadow:0 0 10px var(--green)}
+.lamp.off{background:var(--red);box-shadow:0 0 10px var(--red)}
+.board{background:linear-gradient(160deg,#1c0a09,#0d0d10 60%);border:1px solid #3a1512;border-radius:22px;padding:18px}
+.win{font-size:15px;color:var(--dim);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.win b{color:var(--ink);font-weight:600}
+.big{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}
+.big .n{font-size:clamp(64px,22vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--red)}
+.big .u{font-size:17px;font-weight:600}
+.sub{font-size:14px;color:var(--dim)}
+.hands{margin-top:16px}
+.hands .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.meter{height:12px;border-radius:6px;background:#26262b;overflow:hidden;display:flex;gap:2px}
+.meter i{flex:1;background:#3a3a40;border-radius:2px}
+.meter i.on{background:var(--red)}
+.ded{margin-top:14px;font-size:14px;color:#d6d6db;border-top:1px solid #2a1513;padding-top:12px}
+.ded b{color:var(--amber);font-weight:600}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.wide{grid-column:1/-1}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px -apple-system,system-ui;border-radius:16px;min-height:54px;padding:10px 12px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.stop{background:var(--red);border-color:var(--red);color:#fff}
+.btn.start{background:var(--green);border-color:var(--green);color:#000}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;min-height:54px}
+.seg button{flex:1;appearance:none;border:0;background:none;color:var(--dim);font:600 15px -apple-system,system-ui;border-radius:12px;cursor:pointer}
+.seg button.on{background:#2c2c32;color:var(--ink)}
+.cap{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;min-height:54px}
+.cap span{font-size:15px;padding-left:8px}
+.pm{display:flex;align-items:center;gap:10px}
+.cap b{font-size:22px;font-weight:800;min-width:2ch;text-align:center}
+.cap button{width:42px;height:42px;border-radius:12px;border:0;background:#2c2c32;color:var(--ink);font:700 22px -apple-system,system-ui;cursor:pointer}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;min-height:54px;font-size:15px;cursor:pointer}
+.sw{width:50px;height:30px;border-radius:15px;background:#3a3a40;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--green)}.sw.on::after{left:23px}
+.tabs{display:flex;gap:6px;margin:22px 0 12px;position:sticky;top:0;background:var(--bg);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;z-index:2}
+.tabs button{flex:1;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--dim);font:600 15px -apple-system,system-ui;border-radius:12px;min-height:44px;cursor:pointer}
+.tabs button.on{color:#fff;border-color:var(--red);background:#2a0f0d}
+.tabs i{font-style:normal;background:var(--red);color:#fff;border-radius:9px;font-size:12px;padding:1px 6px;margin-left:6px}
+h2{font-size:17px;font-weight:700;margin:18px 0 8px}
+.hint{font-size:14px;color:var(--dim);margin:-2px 0 10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.item.x{opacity:.5}
+.item .t{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.item .t span:last-child{color:var(--dim);font-weight:500;font-size:14px;white-space:nowrap}
+.item .m{font-size:14px;color:var(--dim);margin-top:2px}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:8px;padding:1px 7px;margin-right:4px;background:#2a2a30;color:#e5e5ea}
+.chip.r{background:#3a1210;color:#ff8a80}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{min-height:44px;flex:1;font-size:15px;border-radius:12px}
+.acts .take{background:var(--red);border-color:var(--red);color:#fff}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev .d{width:10px;height:10px;border-radius:50%;margin-top:6px;background:#55555c}
+.ev.hot .d{background:var(--red);box-shadow:0 0 8px var(--red)}
+.ev .x{font-size:15px;white-space:pre-line}.ev .x small{display:block;color:var(--dim);font-size:13px}
+.ev time{font-size:13px;color:var(--dim);white-space:nowrap}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-decoration:none;color:inherit}
+.w{font-size:13px;font-weight:700;border-radius:8px;padding:3px 8px;white-space:nowrap;background:#2a2a30;color:#ccc}
+.w.l2,.w.l3{background:var(--red);color:#fff}.w.l1{background:var(--amber);color:#000}
+.add{display:flex;gap:8px;margin-top:12px}
+.add input,.pair input{flex:1;font:16px -apple-system,system-ui;background:var(--card);color:var(--ink);border:1px solid #3a3a40;border-radius:12px;padding:0 12px;min-height:48px;width:100%}
+.add .btn{min-height:48px;border-radius:12px}
+.notif{margin-top:12px;background:#0f1f14;border:1px solid #1f5130;border-radius:16px;padding:12px 14px;font-size:15px}
+.notif .btn{margin-top:10px;width:100%;background:var(--green);border-color:var(--green);color:#000}
+.pair{padding-top:20vh}
+.pair p{color:var(--dim)}
+.pair .btn{width:100%;margin-top:12px;background:var(--red);border-color:var(--red);color:#fff}
+.empty{color:var(--dim);font-size:14px;padding:8px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1f1f24;border:1px solid #3a3a40;color:var(--ink);padding:12px 16px;border-radius:14px;font-size:15px;max-width:calc(100% - 32px);opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.sw::after,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="pairing" class="pair" hidden>
+    <h1>Пульт</h1>
+    <p>Подключи к WebSec: на ноутбуке меню «Сторож» → «Приложение «Пульт» на iPhone…» → «Скопировать код», и вставь сюда.</p>
+    <input id="code" placeholder="pult1.…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Код подключения">
+    <button class="btn" id="pairBtn">Подключить</button>
+  </section>
+
+  <main id="main" hidden>
+    <header>
+      <h1>Пульт</h1>
+      <div class="live"><span class="lamp" id="lamp"></span><span id="liveTxt">подключаюсь…</span></div>
+    </header>
+
+    <div class="notif" id="notif" hidden><span id="notifTxt"></span><button class="btn" id="notifBtn">Включить уведомления</button></div>
+
+    <section class="board" aria-label="Табло биржи">
+      <div class="win"><span id="winTxt">Окно —</span><span id="nightTxt"></span></div>
+      <div class="big"><span class="n" id="left">—</span><span class="u">невзятых<br>в окне</span></div>
+      <div class="sub" id="headTxt"></div>
+      <div class="hands">
+        <div class="row"><span>На руках</span><b id="handsTxt">—</b></div>
+        <div class="meter" id="meter"></div>
+      </div>
+      <div class="ded" id="ded" hidden></div>
+    </section>
+
+    <div class="ctl">
+      <button class="btn stop" id="power">Стоп</button>
+      <div class="tog" id="take"><span>Брать сам</span><span class="sw"></span></div>
+      <div class="seg wide" id="mode"><button data-v="work">Работаю</button><button data-v="rest">Отдыхаю</button></div>
+      <div class="cap wide"><span id="capLabel">Потолок на руках</span><div class="pm"><button id="capMinus" aria-label="Меньше">−</button><b id="cap">—</b><button id="capPlus" aria-label="Больше">+</button></div></div>
+    </div>
+
+    <nav class="tabs">
+      <button class="on" data-t="watch">Сторож</button>
+      <button data-t="dl">Дедлайны</button>
+      <button data-t="log">Журнал</button>
+    </nav>
+
+    <section id="watch">
+      <h2>На прицеле</h2>
+      <p class="hint">Эти работы сторож возьмёт сам, как только можно будет брать (откроется окно и будет место на руках). «Взять сейчас» — берёт сразу по нажатию, не дожидаясь окна.</p>
+      <div class="list" id="aim"></div>
+      <div class="add"><input id="addId" inputmode="numeric" placeholder="ID работы, напр. 9823854" aria-label="ID работы"><button class="btn" id="addBtn">Добавить</button></div>
+      <h2>Взял сегодня</h2>
+      <div class="list" id="taken"></div>
+      <h2>Важное</h2>
+      <div id="hot"></div>
+    </section>
+    <section id="dl" hidden><h2>Дедлайны универа</h2><div class="list" id="dls"></div></section>
+    <section id="log" hidden><h2>Журнал (тихие события)</h2><div id="logs"></div></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ub = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)), c => c.charCodeAt(0));
+const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const NTFY = 'https://ntfy.sh/';
+const hm = t => new Date(t * 1000).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' });
+
+let cfg = null, key = null, st = null, lastId = '', es = null, lastRep = 0, tt;
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); };
+
+function parseCode(c) {
+  const p = String(c || '').trim().replace(/^.*#p=/, '').split('.');
+  return p.length === 4 && p[0] === 'pult1' ? { topic: p[1], key: p[2], vapid: p[3] } : null;
+}
+function load() {
+  const fromHash = parseCode(location.hash);
+  if (fromHash) { try { localStorage.setItem('pult', JSON.stringify(fromHash)); } catch (e) {} return fromHash; }
+  try { return JSON.parse(localStorage.getItem('pult') || 'null'); } catch (e) { return null; }
+}
+
+// шифр канала: «z1:» + base64url(iv | AES-GCM(deflate-raw(текст)))
+async function seal(text) {
+  const z = new Uint8Array(await new Response(new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, z));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return 'z1:' + b64u(out);
+}
+async function open(s) {
+  if (!s || !s.startsWith('z1:')) return null;
+  const raw = ub(s.slice(3));
+  const z = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, key, raw.slice(12)));
+  return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+}
+
+async function send(cmd, quiet) {
+  try {
+    const r = await fetch(NTFY + cfg.topic, { method: 'POST', body: await seal(cmd) });
+    if (!r.ok) throw new Error(r.status);
+    if (!quiet) toast('Сторожу: «' + cmd + '»');
+  } catch (e) { toast('Не отправилось — нет сети?'); }
+}
+
+async function take(msg) {
+  if (!msg || msg.event !== 'message') return;
+  lastId = msg.id;
+  try { const t = await open(msg.message); if (!t) return; st = JSON.parse(t); draw(); } catch (e) {}
+}
+
+async function connect() {
+  // последнее состояние сразу, потом живой поток
+  try {
+    const r = await fetch(NTFY + cfg.topic + '-s/json?poll=1&since=' + (lastId || '12h'));
+    const lines = (await r.text()).trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message');
+    if (lines.length) await take(lines[lines.length - 1]);
+  } catch (e) {}
+  if (es) es.close();
+  es = new EventSource(NTFY + cfg.topic + '-s/sse?since=' + (lastId || 'none'));
+  es.onmessage = e => { try { take(JSON.parse(e.data)); } catch (x) {} };
+  send('открыт', true);
+}
+
+const capNow = () => st ? (st.work ? st.capW : st.capR) : 0;
+function draw() {
+  if (!st) return;
+  const age = Date.now() / 1000 - (st.ts || 0);
+  const fresh = age < 150;
+  $('lamp').className = 'lamp ' + (!fresh ? 'off' : st.on ? 'ok' : 'off');
+  $('liveTxt').textContent = !fresh ? 'ноутбук молчит с ' + hm(st.ts) : st.on ? 'сторож на посту · ' + hm(st.ts) : 'сторож выключен';
+  $('power').textContent = st.on ? 'Стоп' : 'Старт';
+  $('power').className = 'btn ' + (st.on ? 'stop' : 'start');
+  $('take').lastElementChild.classList.toggle('on', !!st.take);
+  document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'work') === !!st.work));
+  $('cap').textContent = capNow();
+  $('capLabel').textContent = 'Потолок на руках (' + (st.work ? 'работаю' : 'отдыхаю') + ')';
+  $('winTxt').innerHTML = st.win ? 'Окно <b>' + esc(st.win) + '</b>' + (st.ended ? ' · время вышло, добирают' : ' · открыто') : 'Биржа пустая';
+  $('nightTxt').textContent = st.night ? 'ночь — сам не беру' : (st.login ? '' : 'слетел вход!');
+  $('left').textContent = st.win ? st.left : '0';
+  $('headTxt').textContent = st.head || '';
+  const held = st.held >= 0 ? st.held : 0, cap = capNow();
+  $('handsTxt').textContent = (st.held >= 0 ? st.held : '?') + ' из ' + cap;
+  $('meter').innerHTML = Array.from({ length: Math.max(cap, held, 1) }, (_, i) => '<i class="' + (i < held ? 'on' : '') + '"></i>').join('');
+  $('ded').hidden = !st.ded; $('ded').innerHTML = st.ded ? 'Дед: <b>' + esc(st.ded) + '</b>' : '';
+  $('aim').innerHTML = (st.aim || []).length ? st.aim.map(w =>
+    '<div class="item' + (w.x ? ' x' : '') + '"><div class="t"><span>' + esc(w.n) + '</span><span>' + esc(w.s) + '</span></div>' +
+    '<div class="m">' + (w.k ? '<span class="chip r">' + esc(w.k) + '</span>' : '') + esc(w.t) + ' · ID ' + esc(w.id) + (w.m ? ' · добавил сам' : '') + (w.x ? ' · не брать' : '') + '</div>' +
+    '<div class="acts"><button class="btn take" data-take="' + esc(w.id) + '">Взять сейчас</button>' +
+    (w.x ? '' : '<button class="btn" data-skip="' + esc(w.id) + '">Не брать</button>') + '</div></div>').join('')
+    : '<div class="empty">Пусто — новые пробники на 1–2 задачи сторож возьмёт сам.</div>';
+  $('taken').innerHTML = (st.taken || []).length ? st.taken.map(w =>
+    '<div class="item"><div class="t"><span>' + esc(w.n) + '</span><span>' + esc(w.s) + '</span></div>' +
+    '<div class="m">' + (w.k ? '<span class="chip">' + esc(w.k) + '</span>' : '') + esc(w.t) + ' · ID ' + esc(w.id) + '</div></div>').join('')
+    : '<div class="empty">Сегодня ещё не брал.</div>';
+  const ev = (list, hot) => (list || []).length ? list.map(e => '<div class="ev' + (hot ? ' hot' : '') + '"><span class="d"></span><span class="x">' + esc(e.t) + '<small>' + esc(e.b) + '</small></span><time>' + hm(e.at) + '</time></div>').join('') : '<div class="empty">Пока ничего.</div>';
+  $('hot').innerHTML = ev(st.hot, true);
+  $('logs').innerHTML = ev(st.log, false);
+  $('dls').innerHTML = (st.dl || []).length ? st.dl.map(d => '<a class="item dl" href="' + esc(d.u) + '"><div><div class="t"><span>' + esc(d.n) + '</span></div><div class="m">' + esc(d.c) + '</div></div><span class="w l' + (+d.lv || 0) + '">' + esc(d.w) + '</span></a>').join('') : '<div class="empty">Сроков нет — или WebSec ещё не заходил в edu.gubkin.ru.</div>';
+  const rep = (st.rep || []).filter(r => r.at > lastRep);
+  if (rep.length) { const r = rep[rep.length - 1]; if (lastRep) toast(r.t); lastRep = r.at; }
+}
+
+// управление: сразу показываем, сторож подтвердит своим состоянием
+const local = f => { if (st) { f(st); draw(); } };
+$('power').onclick = () => { const on = !(st && st.on); local(s => s.on = on); send(on ? 'старт' : 'стоп'); };
+$('take').onclick = () => { const v = !(st && st.take); local(s => s.take = v); send(v ? 'бери' : 'не бери'); };
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { const w = b.dataset.v === 'work'; local(s => s.work = w); send(w ? 'работаю' : 'отдыхаю'); });
+let capT;
+const capBy = d => { local(s => { if (s.work) s.capW = Math.max(0, Math.min(40, s.capW + d)); else s.capR = Math.max(0, Math.min(40, s.capR + d)); });
+  clearTimeout(capT); capT = setTimeout(() => send('потолок ' + (st.work ? 'работаю ' : 'отдыхаю ') + capNow()), 700); };
+$('capMinus').onclick = () => capBy(-1);
+$('capPlus').onclick = () => capBy(1);
+$('aim').onclick = e => {
+  const t = e.target.closest('[data-take]'), s = e.target.closest('[data-skip]');
+  if (t) { t.textContent = 'Беру…'; t.disabled = true; send('возьми ' + t.dataset.take); }
+  if (s) { local(x => x.aim = x.aim.map(w => w.id === s.dataset.skip ? { ...w, x: true } : w)); send('не бери ' + s.dataset.skip); }
+};
+$('addBtn').onclick = () => { const v = $('addId').value.trim(); if (!/^\d{6,9}$/.test(v)) { toast('Нужен ID работы — 7–8 цифр'); return; } send('добавь ' + v); $('addId').value = ''; };
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  ['watch', 'dl', 'log'].forEach(id => $(id).hidden = id !== b.dataset.t);
+});
+
+// уведомления: на iPhone — только с иконки на экране «Домой»
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+async function notifState() {
+  const box = $('notif');
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    box.hidden = false; $('notifBtn').hidden = true;
+    $('notifTxt').textContent = standalone ? 'Этот iPhone не умеет пуши для веб-приложений — нужна iOS 16.4 или новее.' : 'Чтобы приходили уведомления: «Поделиться» → «На экран Домой» и открывай Пульт с иконки.';
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  box.hidden = !!sub && Notification.permission === 'granted';
+  $('notifTxt').textContent = 'Важное (окно, взял, перехватили, слетел вход, дедлайн) будет приходить пушем. ntfy остаётся подстраховкой.';
+}
+$('notifBtn').onclick = async () => {
+  try {
+    const p = await Notification.requestPermission();
+    if (p !== 'granted') { toast('Уведомления запрещены — включи в Настройках → Пульт'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ub(cfg.vapid) });
+    await send('подписка ' + JSON.stringify(sub.toJSON()), true);
+    toast('Готово — сейчас придёт проверочный пуш');
+    notifState();
+  } catch (e) { toast('Не получилось: ' + e.message); }
+};
+
+async function start() {
+  cfg = load();
+  if (!cfg) { $('pairing').hidden = false; $('main').hidden = true; return; }
+  try { key = await crypto.subtle.importKey('raw', ub(cfg.key), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  catch (e) { try { localStorage.removeItem('pult'); } catch (x) {} $('pairing').hidden = false; return; }
+  $('pairing').hidden = true; $('main').hidden = false;
+  try { st = JSON.parse(localStorage.getItem('pult-last') || 'null'); draw(); } catch (e) {}
+  connect();
+  notifState();
+}
+$('pairBtn').onclick = () => {
+  const c = parseCode($('code').value);
+  if (!c) { toast('Код не похож — скопируй заново на ноутбуке'); return; }
+  try { localStorage.setItem('pult', JSON.stringify(c)); } catch (e) {}
+  start();
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cfg && key) connect(); });
+setInterval(() => { if (st) { try { localStorage.setItem('pult-last', JSON.stringify(st)); } catch (e) {} draw(); } }, 15000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+start();
+}
+</script>
+</body>
+</html>
