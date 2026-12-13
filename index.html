@@ -44,6 +44,8 @@ h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.0
 .btn:active{transform:scale(.98)}
 .btn.stop{background:var(--red);border-color:var(--red);color:#fff}
 .btn.start{background:var(--green);border-color:var(--green);color:#000}
+.btn.sleep{background:#1b2140;border-color:#3a4a8a;color:#c9d3ff}
+.btn.sleep.on{background:#3a4a8a;color:#fff}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;min-height:54px}
 .seg button{flex:1;appearance:none;border:0;background:none;color:var(--dim);font:600 15px -apple-system,system-ui;border-radius:12px;cursor:pointer}
 .seg button.on{background:#2c2c32;color:var(--ink)}
@@ -128,6 +130,7 @@ h2{font-size:17px;font-weight:700;margin:18px 0 8px}
     <div class="ctl">
       <button class="btn stop" id="power">Стоп</button>
       <div class="tog" id="take"><span>Брать сам</span><span class="sw"></span></div>
+      <button class="btn sleep wide" id="sleep">😴 Ушёл спать — не брать до 05:00</button>
       <div class="tog wide" id="all"><span>Все пробники <small>(и на 3+ задачи)</small></span><span class="sw"></span></div>
       <div class="seg wide" id="mode"><button data-v="work">Работаю</button><button data-v="rest">Отдыхаю</button></div>
       <div class="cap wide"><span id="capLabel">Потолок на руках</span><div class="pm"><button id="capMinus" aria-label="Меньше">−</button><b id="cap">—</b><button id="capPlus" aria-label="Больше">+</button></div></div>
@@ -230,11 +233,13 @@ function draw() {
   $('power').className = 'btn ' + (st.on ? 'stop' : 'start');
   $('take').lastElementChild.classList.toggle('on', !!st.take);
   $('all').lastElementChild.classList.toggle('on', !!st.all);
+  $('sleep').textContent = st.sleep ? '😴 Сплю до 05:00 — нажми, чтобы разбудить' : '😴 Ушёл спать — не брать до 05:00';
+  $('sleep').classList.toggle('on', !!st.sleep);
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'work') === !!st.work));
   $('cap').textContent = capNow();
   $('capLabel').textContent = 'Потолок на руках (' + (st.work ? 'работаю' : 'отдыхаю') + ')';
   $('winTxt').innerHTML = st.win ? 'Окно <b>' + esc(st.win) + '</b>' + (st.ended ? ' · время вышло, добирают' : ' · открыто') : 'Биржа пустая';
-  $('nightTxt').textContent = st.night ? 'ночь — сам не беру' : (st.login ? '' : 'слетел вход!');
+  $('nightTxt').textContent = st.sleep ? 'сплю до 05:00 — сам не беру' : st.night ? 'ночь — сам не беру' : (st.login ? '' : 'слетел вход!');
   $('left').textContent = st.win ? st.left : '0';
   $('headTxt').textContent = st.head || '';
   const held = st.held >= 0 ? st.held : 0, cap = capNow();
@@ -263,6 +268,7 @@ function draw() {
 const local = f => { if (st) { f(st); draw(); } };
 $('power').onclick = () => { const on = !(st && st.on); local(s => s.on = on); send(on ? 'старт' : 'стоп'); };
 $('take').onclick = () => { const v = !(st && st.take); local(s => s.take = v); send(v ? 'бери' : 'не бери'); };
+$('sleep').onclick = () => { const v = !(st && st.sleep); local(s => { s.sleep = v; if (v) s.night = true; }); send(v ? 'сплю' : 'проснулся'); };
 $('all').onclick = () => { const v = !(st && st.all); local(s => s.all = v); send(v ? 'все пробники' : 'все пробники выкл'); };
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { const w = b.dataset.v === 'work'; local(s => s.work = w); send(w ? 'работаю' : 'отдыхаю'); });
 let capT;
