@@ -39,6 +39,7 @@ h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.0
 .ded b{color:var(--amber);font-weight:600}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
 .wide{grid-column:1/-1}
+.tog small{color:var(--dim);font-size:13px}
 .btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px -apple-system,system-ui;border-radius:16px;min-height:54px;padding:10px 12px;cursor:pointer}
 .btn:active{transform:scale(.98)}
 .btn.stop{background:var(--red);border-color:var(--red);color:#fff}
@@ -127,6 +128,7 @@ h2{font-size:17px;font-weight:700;margin:18px 0 8px}
     <div class="ctl">
       <button class="btn stop" id="power">Стоп</button>
       <div class="tog" id="take"><span>Брать сам</span><span class="sw"></span></div>
+      <div class="tog wide" id="all"><span>Все пробники <small>(и на 3+ задачи)</small></span><span class="sw"></span></div>
       <div class="seg wide" id="mode"><button data-v="work">Работаю</button><button data-v="rest">Отдыхаю</button></div>
       <div class="cap wide"><span id="capLabel">Потолок на руках</span><div class="pm"><button id="capMinus" aria-label="Меньше">−</button><b id="cap">—</b><button id="capPlus" aria-label="Больше">+</button></div></div>
     </div>
@@ -227,6 +229,7 @@ function draw() {
   $('power').textContent = st.on ? 'Стоп' : 'Старт';
   $('power').className = 'btn ' + (st.on ? 'stop' : 'start');
   $('take').lastElementChild.classList.toggle('on', !!st.take);
+  $('all').lastElementChild.classList.toggle('on', !!st.all);
   document.querySelectorAll('#mode button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'work') === !!st.work));
   $('cap').textContent = capNow();
   $('capLabel').textContent = 'Потолок на руках (' + (st.work ? 'работаю' : 'отдыхаю') + ')';
@@ -260,6 +263,7 @@ function draw() {
 const local = f => { if (st) { f(st); draw(); } };
 $('power').onclick = () => { const on = !(st && st.on); local(s => s.on = on); send(on ? 'старт' : 'стоп'); };
 $('take').onclick = () => { const v = !(st && st.take); local(s => s.take = v); send(v ? 'бери' : 'не бери'); };
+$('all').onclick = () => { const v = !(st && st.all); local(s => s.all = v); send(v ? 'все пробники' : 'все пробники выкл'); };
 document.querySelectorAll('#mode button').forEach(b => b.onclick = () => { const w = b.dataset.v === 'work'; local(s => s.work = w); send(w ? 'работаю' : 'отдыхаю'); });
 let capT;
 const capBy = d => { local(s => { if (s.work) s.capW = Math.max(0, Math.min(40, s.capW + d)); else s.capR = Math.max(0, Math.min(40, s.capR + d)); });
